@@ -65,8 +65,10 @@
 ## 构建
 
 ```sh
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease -PsigningProps=signing.properties
 ```
+
+> 出成品不要用 `assembleDebug`：debug 包会带 `android:debuggable="true"`，ART 会开启 CheckJNI（每次 JNI 调用都做校验），遇到 ONNX / Audx / ShmSink 这类 JNI 调用时开销明显变大。
 
 需要 JDK 17、Android SDK（compileSdk 37）、NDK 28.2.13676358。
 发版签名通过 `-PsigningProps=signing.properties` 传入（storeFile / storePassword / keyAlias / keyPassword），签名文件不要放进仓库。
