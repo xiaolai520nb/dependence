@@ -1,0 +1,29 @@
+; New microcode
+	name "HQ 4x2";
+	copyright "Copyright (c) 2004.";
+	created "05/30/2013";
+	engine "kX";
+    comment "by ColHQ";
+	guid "44d5cf12-e043-40c1-aebb-1b04c9d4dac0";
+
+input in1l, in1r, in2l, in2r, in3l, in3r, in4l, in4r
+output L, R
+static  tmpl, tmpr
+control Ch1_VOL=1, Ch2_VOL=1, Ch3_VOL=1, Ch4_VOL=1
+control MAIN=1;
+
+macs tmpl,    0, in1l, Ch1_VOL
+macs tmpl, tmpl, in2l, Ch2_VOL
+macs tmpl, tmpl, in3l, Ch3_VOL
+macs tmpl, tmpl, in4l, Ch4_VOL
+
+macs tmpr,    0, in1r, Ch1_VOL
+macs tmpr, tmpr, in2r, Ch2_VOL
+macs tmpr, tmpr, in3r, Ch3_VOL
+macs tmpr, tmpr, in4r, Ch4_VOL
+
+macs L, 0, tmpl, MAIN
+macs R, 0, tmpr, MAIN
+
+end
+

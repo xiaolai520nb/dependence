@@ -1,0 +1,41 @@
+; New microcode
+	name "MX4";
+	created "02/08/2013";
+	guid "c2ec13cf-36f9-41e8-b8b1-b4fe8b1ed3cd";
+
+input Ch1l, Ch1r, Ch2l, Ch2r, Ch3l, Ch3r, Ch4l, Ch4r
+output L_Main, R_Main, L_rec, R_rec
+static  tmpl, tmpr, tl, tr
+control Ch1_PBack=0x7fffffff, Ch2_PBack=0x7fffffff, Ch3_PBack=0x7fffffff;
+control Ch4_PBack=0x7fffffff, MAIN=0xccccccd, REC=0x7fffffff;
+control Ch1_Rec=0x0, Ch2_Rec=0x7fffffff, Ch3_Rec=0x7fffffff;
+control Ch4_Rec=0x7fffffff
+
+macs tmpl, 0, Ch1l, Ch1_PBack
+macs tmpl, tmpl, Ch2l, Ch2_PBack
+macs tmpl, tmpl, Ch3l, Ch3_PBack
+macs tmpl, tmpl, Ch4l, Ch4_PBack
+
+macs tmpr, 0, Ch1r, Ch1_PBack
+macs tmpr, tmpr, Ch2r, Ch2_PBack
+macs tmpr, tmpr, Ch3r, Ch3_PBack
+macs tmpr, tmpr, Ch4r, Ch4_PBack
+
+macs L_Main, 0, tmpl, MAIN
+macs R_Main, 0, tmpr, MAIN
+
+macs tl, 0, Ch1l, Ch1_Rec
+macs tl, tl, Ch2l, Ch2_Rec
+macs tl, tl, Ch3l, Ch3_Rec
+macs tl, tl, Ch4l, Ch4_Rec
+
+macs tr, 0, Ch1r, Ch1_Rec
+macs tr, tr, Ch2r, Ch2_Rec
+macs tr, tr, Ch3r, Ch3_Rec
+macs tr, tr, Ch4r, Ch4_Rec
+
+macs L_rec, 0, tl, REC
+macs R_rec, 0, tr, REC
+
+end
+

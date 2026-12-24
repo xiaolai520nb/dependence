@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- 录音：用户可以直接录自己的声音做变声/合成参考 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <!-- 悬浮小窗：让「一键播放待发语音」浮在 QQ 上面，不用来回切界面 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 系统权限模式：只有刷了 tools/magisk-module（priv-app + privapp-permissions）才会被授予；普通安装下系统直接忽略，不影响其他模式 -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"
+        tools:ignore="ProtectedPermissions" />
+    <!-- 进程内供音（模块）+ 系统权限模式：Android 16+ 并发录音仲裁的旁路权限（signature|privileged，同样只有刷模块才会被授予；旧系统忽略） -->
+    <uses-permission android:name="android.permission.BYPASS_CONCURRENT_RECORD_AUDIO_RESTRICTION"
+        tools:ignore="ProtectedPermissions" />
+    <!-- 系统权限模式下 LiveService 以 mediaPlayback|microphone 启动（其他模式仍只传 mediaPlayback） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- 快捷录音录「其他 App 正在播放的声音」（Android 10+ MediaProjection 音频捕获） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- 输入通道「蓝牙耳机」（phone15）：选择时才申请 BLUETOOTH_CONNECT（API 31+）；旧版系统 startBluetoothSco 需要 BLUETOOTH / MODIFY_AUDIO_SETTINGS -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 12-09：传音接收判断本机是否开着热点（只读状态，普通权限、无弹窗） -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 应用内更新：下载完拉起系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries>
+        <package android:name="com.tencent.mobileqq" />
+        <package android:name="com.tencent.tim" />
+        <package android:name="com.tencent.mm" />
+        <package android:name="moe.shizuku.privileged.api" />
+        <!-- alpha.10：Magisk Alpha 管理器（安卓 13 以下刷模块卡开机的高发组合，下载模块前警告） -->
+        <package android:name="io.github.vvb2060.magisk" />
+        <!-- 加入频道：mqqapi://forward/url 唤起 QQ（resolveActivity 判断有没有应用能接） -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="mqqapi" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".MicMaskApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MicMask">
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <!-- 传音扫码配对：zxing-android-embedded 的扫码界面默认锁横屏，改成跟随传感器（竖屏也能扫） -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:theme="@style/Theme.MicMask.Starting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 桌面长按图标：导出日志 / 安全模式（静态快捷方式，指向 :crash 进程，主界面闪退、强制停止后也能用） -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <!-- round10：分享 / 打开方式只留这一个入口「导入到 MicMask」（原 .SfxImport 别名已删除，其 mimeType 合并到这里），App 内按后缀分流 -->
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="audio/mpeg" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="audio/mpeg" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+        </activity>
+
+        <!-- 崩溃提示 / 导出日志 / 安全模式：独立轻量进程，不初始化引擎、注入、插件（主进程启动即崩也能打开） -->
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.taocrypt.micmask.crash"
+            android:theme="@style/Theme.MicMask.Crash" />
+        <!-- Tailscale 插件宿主：插件 .so 只加载进 :ts 进程，崩溃不影响 App -->
+        <service
+            android:name=".link.TsService"
+            android:exported="false"
+            android:process=":ts" />
+
+        <!-- QQ 语音代发：监听 QQ 进入录音态，自动外放合成好的语音 -->
+        <!-- 应用内更新下载：前台服务保证通知常驻、进度实时刷新 -->
+        <!-- 文件变声：前台服务显示分段进度、可取消 -->
+        <service
+            android:name=".FileVcService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".update.UpdateService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- 模型/TTS 下载：前台服务保证切后台不断（alpha.7） -->
+        <service
+            android:name=".repo.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".QqWatchService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/qq_watch_config" />
+        </service>
+
+        <!-- 悬浮小窗：浮在 QQ 上面，点一下播一遍待发语音（外放通路的前置条件是 QQ 保持前台） -->
+        <service
+            android:name=".FloatingPlayService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".LiveFloatService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- 快捷录音悬浮窗（提取音色模型 / 音效包 / 本地音频导入共用）：麦克风或 MediaProjection 录其他 App 的声音 -->
+        <service
+            android:name=".QuickRecService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaProjection" />
+        <service
+            android:name=".LiveService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|microphone" />
+        <!-- 传音：局域网音频收发（App 进程里做网络），用户在「传音」页开启才启动 -->
+        <service
+            android:name=".link.LinkService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|microphone|dataSync" />
+        <!-- Shizuku：免 root 获得 shell 身份，跑麦克风注入服务 -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <provider
+            android:name="com.taocrypt.micmask.inject.ShellBinderProvider"
+            android:authorities="${applicationId}.shellbinder"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!-- :crash 进程自用的分享通道（主进程起不来时主 FileProvider 不可用） -->
+        <provider
+            android:name=".CrashFileProvider"
+            android:authorities="${applicationId}.crashfiles"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            android:process=":crash">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/crash_paths" />
+        </provider>
+    </application>
+
+</manifest>

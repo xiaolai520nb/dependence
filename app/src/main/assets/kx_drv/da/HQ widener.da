@@ -1,0 +1,18 @@
+name "HQ Õ¹¿í»ú";
+copyright "Copyright (c) 2004.";
+created "09/15/2005";
+engine "kX";
+; comment "";
+guid "c72fd388-235e-4719-975b-3fe33e646856";
+; -- generated GUID
+input inl, inr
+output outl, outr
+temp tmpl1, tmpr1, tmpl2, tmpr2
+control WIDE=0.5
+macs tmpl1, inl, 0, 0 ;tmpl1 = inl
+macs tmpr1, inr, 0, 0 ;tmpr1 = inr
+macints tmpl2, tmpl1, tmpr1, -1 ;tmpl2 = tmpl1 - tmpr1
+macints tmpr2, tmpr1, tmpl1, -1 ;tmpr2 = tmpr1 - tmpl1
+macs	outl, tmpl1, tmpl2, WIDE ;outl = tmpl1 + tmpl2 * WIDE
+macs	outr, tmpr1, tmpr2, WIDE ;outr = tmpr1 + tmpr2 * WIDE
+end

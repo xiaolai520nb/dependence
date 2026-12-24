@@ -1,0 +1,20 @@
+name "ÏÞÖÆÆ÷";
+copyright "Copyright (c) 2004.";
+created "07/11/2010";
+engine "kX";
+; comment "";
+guid "da011b60-cfff-4377-a06e-c67c0060f0e9";
+; -- generated GUID
+       input inL,inR
+        output outL,outR
+        static negclip=-0.25, posclip=0.25 ; 
+        control volume=1
+        temp t
+        limitn t, posclip, posclip, inL ;
+        limit t,negclip, negclip, t ;  
+        macs outL, 0, volume, t ; 
+        
+         limitn t, posclip, posclip, inR ;  
+        limit t,negclip, negclip, t ;    
+        macs outR, 0, volume, t ;                
+        end

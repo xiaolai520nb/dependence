@@ -1,0 +1,98 @@
+b3_scanner.da	B3_Scanner.da
+crossover_2nd.da	Crossover_2nd.da
+crossover_4th.da	Crossover_4th.da
+dc_filter.da	DC Filter.da
+dither.da	Dither.da
+dolby_pro-logic.da	Dolby pro-logic.da
+exciter.da	Exciter.da
+frc_eaudigy.da	FRC_EAudigy.da
+hq_4x2.da	HQ 4x2.da
+hq_fx6.da	HQ FX6.da
+hq_fx8.da	HQ FX8.da
+hq_integrator.da	HQ Integrator.da
+hq_stmix.da	HQ StMix.da
+hq_expander_compression.da	HQ expander compression.da
+hq_sharpening.da	HQ sharpening.da
+hq_widener.da	HQ widener.da
+hq5x2.da	HQ5X2.da
+hq6x2.da	HQ6X2.da
+harmonicsgen.da	HarmonicsGen.da
+limit_device.da	Limit device.da
+m-s_gain.da	M-S gain.da
+pitch.da	Pitch.da
+profxmx4.da	ProFxMX4.da
+rotary_lt.da	Rotary_Lt.da
+speakerdemo.da	SpeakerDemo.da
+stereo_reverb.da	Stereo Reverb.da
+stereo_extension.da	Stereo extension.da
+ac3pass-a2.da	ac3pass-a2.da
+ac3passthru_x.da	ac3passthru_x.da
+agc.da	agc.da
+allpass_x.da	allpass_x.da
+balance.todo.da	balance.todo.da
+crossfeed.da	crossfeed.da
+delay_away.da	delay_away.da
+dyn-5.da	dyn-5.da
+feedback11.da	feedback11.da
+feedback12.da	feedback12.da
+gain.da	gain.da
+h.da	h.da
+headphones.da	headphones.da
+k1-ac3.da	k1-ac3.da
+kxm100.da	kxm100.da
+kxm110.da	kxm110.da
+kxm150.da	kxm150.da
+kxm160.da	kxm160.da
+kxm170.da	kxm170.da
+kxm180.da	kxm180.da
+kxm190.da	kxm190.da
+kxm200.da	kxm200.da
+kxm210.da	kxm210.da
+kxm220.da	kxm220.da
+kxm300.da	kxm300.da
+kxm310.da	kxm310.da
+kxm320.da	kxm320.da
+kxm330.da	kxm330.da
+kxm400.da	kxm400.da
+kxm500.da	kxm500.da
+kxm510.da	kxm510.da
+kxm520.da	kxm520.da
+kxm550.da	kxm550.da
+kxm560.da	kxm560.da
+kxm600.da	kxm600.da
+kxm700.da	kxm700.da
+kxm800.da	kxm800.da
+kxm810.da	kxm810.da
+kxm820.da	kxm820.da
+kxm830.da	kxm830.da
+kxm900.da	kxm900.da
+kxm910.da	kxm910.da
+leslie.da	leslie.da
+matrix4x4_m_v1.0.da	matrix4x4_m_v1.0.da
+microbit_v1.0.da	microbit_v1.0.da
+microbottom_v1.1.da	microbottom_v1.1.da
+microchorus_v2.0.da	microchorus_v2.0.da
+microdelay_m_v1.0.da	microdelay_m_v1.0.da
+microdelay_x_v1.0.da	microdelay_x_v1.0.da
+microexiter_v1.1.da	microexiter_v1.1.da
+microlimiter_v1.1.da	microlimiter_v1.1.da
+microlimiter_v1.3.da	microlimiter_v1.3.da
+micropan_v1.0.da	micropan_v1.0.da
+microphaser_v1.0.da	microphaser_v1.0.da
+microwah-wah_v1.0.da	microwah-wah_v1.0.da
+microwidth_v1.0.da	microwidth_v1.0.da
+mx6.da	mx6.da
+p.da	p.da
+phaser.da	phaser.da
+s.da	s.da
+space_80_v1.5.da	space_80_v1.5.da
+state-var-filter.da	state-var-filter.da
+sur21.da	sur21.da
+sur41.da	sur41.da
+sur51.da	sur51.da
+t.da	t.da
+tremolo.da	tremolo.da
+virtual5p1.da	virtual5p1.da
+w.da	w.da
+xfeed.da	xfeed.da
+xfeed3.da	xfeed3.da

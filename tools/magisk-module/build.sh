@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# 打包 MicMask 模块（系统权限 + 进程内供音）：bash tools/magisk-module/build.sh → build/micmask-privapp-module.zip
+# 模块里不含 APK（刷入时从手机上已安装的 MicMask 复制），README.md / build.sh 不进 zip。
+#
+# 进程内供音的原生部分（Zygisk loader、后端、ShadowHook 辅助库）需要 NDK：
+#   设了 ANDROID_NDK_HOME / ANDROID_NDK_ROOT（或 $ANDROID_HOME/ndk/<版本>）就编译并放进 zip；
+#   没有 NDK 时只打系统权限部分并警告。MM_REQUIRE_ZYGISK=1（CI）时缺 NDK 或编译失败直接失败。
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+OUT="$ROOT/build/micmask-privapp-module.zip"
+STAGE="$ROOT/build/magisk-module-stage"
+mkdir -p "$ROOT/build"
+rm -rf "$OUT" "$STAGE"
+mkdir -p "$STAGE"
+
+cd "$HERE"
+cp -r META-INF module.prop customize.sh system post-fs-data.sh service.sh diag-export.sh uninstall.sh sepolicy.rule licenses "$STAGE/"
+
+# 管理器内一键更新（Magisk / KernelSU / APatch 都认 module.prop 的 updateJson）：按 App 版本号分通道，
+# 测试版（versionName 含 alpha/beta/rc）→ module-beta.json，正式版 → module-stable.json（都在 update-feed 滚动发布里，由 build.yml 发版时生成）。
+# 分通道是因为模块必须与 App 同构建（MODULE_BUILD），正式版用户不能被推到测试版模块。MM_MODULE_CHANNEL=beta|stable 可覆盖。
+APPVER="$(sed -n 's/^ *versionName *= *"\(.*\)".*/\1/p' "$ROOT/app/build.gradle.kts" | head -n1)"
+CH="${MM_MODULE_CHANNEL:-}"
+if [ -z "$CH" ]; then if echo "$APPVER" | grep -qiE 'alpha|beta|rc'; then CH=beta; else CH=stable; fi; fi
+sed -i "s|^updateJson=.*|updateJson=https://github.com/Taocrypt/MicMask/releases/download/update-feed/module-$CH.json|" "$STAGE/module.prop"
+echo "模块更新通道：$CH（App $APPVER）"; grep '^updateJson=' "$STAGE/module.prop"
+
+NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
+if [ -z "$NDK" ] && [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/ndk" ]; then
+  NDK="$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1 || true)"
+fi
+if [ -n "$NDK" ] && [ -f "$NDK/build/cmake/android.toolchain.cmake" ]; then
+  echo "NDK: $NDK"
+  python3 native/prepare_deps.py
+  # Zygisk loader 报给 App 的版本（MICMASK_ZYGISK）必须 = module.prop versionCode = App MicInjector.MODULE_BUILD；
+  # 2.1.4-alpha.9 曾因 CMakeLists 缓存默认值仍为 4 而报「Zygisk 4，需要 5」，这里统一取 module.prop 并与 App 常量核对
+  MCODE="$(sed -n 's/^versionCode=//p' module.prop | tr -d '\r ')"
+  ACODE="$(sed -n 's/.*const val MODULE_BUILD = \([0-9]*\).*/\1/p' "$ROOT/app/src/main/kotlin/com/taocrypt/micmask/inject/MicInjector.kt" | head -1)"
+  if [ -n "$ACODE" ] && [ "$MCODE" != "$ACODE" ]; then echo "::error::module.prop versionCode=$MCODE 与 App MODULE_BUILD=$ACODE 不一致" >&2; exit 1; fi
+  echo "模块构建号：$MCODE（App MODULE_BUILD=$ACODE）"
+  B="$ROOT/build/magisk-native"
+  CMAKE="cmake"
+  if [ -n "${ANDROID_HOME:-}" ] && ls -d "$ANDROID_HOME"/cmake/*/bin >/dev/null 2>&1; then
+    CMAKE="$(ls -d "$ANDROID_HOME"/cmake/*/bin | sort -V | tail -1)/cmake"
+  fi
+  GEN=()
+  command -v ninja >/dev/null 2>&1 && GEN=(-G Ninja)
+  [ -x "$(dirname "$CMAKE")/ninja" ] && GEN=(-G Ninja -DCMAKE_MAKE_PROGRAM="$(dirname "$CMAKE")/ninja")
+  "$CMAKE" -S native -B "$B" "${GEN[@]}" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+    -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
+    -DMM_ZYG_VERSION="$MCODE"
+  "$CMAKE" --build "$B" -j"$(nproc 2>/dev/null || echo 2)"
+  STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip | head -1)"
+  mkdir -p "$STAGE/zygisk" "$STAGE/lib/arm64-v8a"
+  cp "$B/libmicmask_loader.so" "$STAGE/zygisk/arm64-v8a.so"
+  cp "$B/libmicmask_zyg.so" "$B/libshadowhook_nothing.so" "$STAGE/lib/arm64-v8a/"
+  "$STRIP" --strip-unneeded "$STAGE/zygisk/arm64-v8a.so" "$STAGE/lib/arm64-v8a/libmicmask_zyg.so"
+  # 源码随模块分发（GPL）：不含 third_party（由 prepare_deps.py 固定 sha256 下载）
+  mkdir -p "$STAGE/native"
+  cp native/*.cpp native/*.h native/CMakeLists.txt native/prepare_deps.py native/deps.lock.json "$STAGE/native/"
+  ls -l "$STAGE/zygisk" "$STAGE/lib/arm64-v8a"
+elif [ "${MM_REQUIRE_ZYGISK:-0}" = "1" ]; then
+  echo "::error::没有 NDK，无法编译进程内供音（Zygisk）部分" >&2
+  exit 1
+else
+  echo "警告：没有 NDK，只打包系统权限部分（不含进程内供音）" >&2
+fi
+
+cd "$STAGE"
+find . -name '*.sh' -exec chmod 0755 {} +
+zip -r -X "$OUT" . -x '*.apk' >/dev/null
+echo "已生成 $OUT"
+unzip -l "$OUT"

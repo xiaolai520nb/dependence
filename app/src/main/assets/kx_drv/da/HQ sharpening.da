@@ -1,0 +1,32 @@
+name "HQ Èñ»¯";
+guid "8c1abf8e-10b8-417e-a4ac-a926c6d7fe16";  
+
+;registers
+input inl, inr
+output l, r
+control level=1, sharpen=1, width=1;
+	static tl, tr
+	static pl=0x0, pr=0x0, dl=0x0;
+	static dr=0x0, bl=0x0, br=0x0
+    static tmpsl, tmpsr, t;
+;code
+;input buffer
+macs tl, 0, inl, level
+macs tr, 0, inr, level
+
+; sharpen
+macints dl, tl, pl, -1
+macints dr, tr, pr, -1
+macs    tmpsl,  0, dl, sharpen
+macs    tmpsr,  0, dr, sharpen
+macs    pl, tl, 0, 0
+macs    pr, tr, 0, 0
+;width
+macints    t, tl, tr, -1
+macs    l, tl, t, width
+macsn   r, tr, t, width 
+;out
+macints l, l, tmpsl, 1
+macints r, r, tmpsr, 1
+
+end

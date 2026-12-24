@@ -1,0 +1,182 @@
+# 源码文件说明（每个文件是干什么的）
+
+> 由源码里每个文件开头的 KDoc 自动汇总；更详细的说明见对应文件开头的注释。
+
+## app
+
+- `app/src/main/kotlin/com/taocrypt/micmask/AtomicWrite.kt` — 原子写：先写同目录固定名「目标名.part」，写完改名覆盖目标
+- `app/src/main/kotlin/com/taocrypt/micmask/AudioIo.kt` — 音频输入输出
+- `app/src/main/kotlin/com/taocrypt/micmask/BeaconHub.kt` — Beacon 后台（自建：公告 / 自营推荐位 / 匿名统计 / 反馈）在 App 里的薄封装
+- `app/src/main/kotlin/com/taocrypt/micmask/BenchThreadTune.kt` — 性能测试（非天玑 / 27 版调度）的线程寻优
+- `app/src/main/kotlin/com/taocrypt/micmask/CpuFreq.kt` — 每 20 块汇总用的大核频率（rt-overload）：大核当前 / 上限 MHz（scaling_cur_freq / scaling_max_freq）， 相同取值的相邻核心合并成一段，如「cpu3-6 1612/1
+- `app/src/main/kotlin/com/taocrypt/micmask/CpuPin.kt` — CPU 拓扑/绑核（大核识别、按策略绑核、读 task start tick 等）
+- `app/src/main/kotlin/com/taocrypt/micmask/CrashActivity.kt` — 崩溃提示 / 导出日志 / 安全模式（2.1.1-alpha.17）
+- `app/src/main/kotlin/com/taocrypt/micmask/CrashGuard.kt` — 启动崩溃守护（2.1.1-alpha.17）： - 启动标记：MainActivity.onCreate 写 crash/boot（含 pid），首帧画完 5 秒后删；下次启动发现它还在 = 上次启动阶段就退出了
+- `app/src/main/kotlin/com/taocrypt/micmask/DaCrypt.kt` — 明文代码（.da 微码等）的加密容器
+- `app/src/main/kotlin/com/taocrypt/micmask/Dirs.kt` — 建目录的公共逻辑（失败返回真实原因）
+- `app/src/main/kotlin/com/taocrypt/micmask/FloatingPlayService.kt` — 「QQ 语音代发」的**悬浮小窗**（前台服务）
+- `app/src/main/kotlin/com/taocrypt/micmask/HeadsetLoopTest.kt` — 耳机回环自测
+- `app/src/main/kotlin/com/taocrypt/micmask/HeroBg.kt` — 「开始」大卡片（HeroCard）的自定义背景：用户在外观页选的图片或视频
+- `app/src/main/kotlin/com/taocrypt/micmask/I18n.kt` — 运行时界面翻译
+- `app/src/main/kotlin/com/taocrypt/micmask/KxDrv.kt` — assets/kx_drv 全量内容目录（18 个 .kxl 插件库、.kxs 皮肤、98 个 .da 微码等）
+- `app/src/main/kotlin/com/taocrypt/micmask/KxPreset.kt` — 调音台预设：名字 + 当前加载的 .kx（名字 + 原文）+ 调音台参数（音量等全部功能）
+- `app/src/main/kotlin/com/taocrypt/micmask/LatencyAdvisor.kt` — 「延迟太高？」自检的判断规则（latency-help）
+- `app/src/main/kotlin/com/taocrypt/micmask/LatencyProbe.kt` — 「延迟太高？」自检的采集（latency-help）：读芯片、温度、电量、内存、CPU、输出设备，再并上引擎已有的运行统计
+- `app/src/main/kotlin/com/taocrypt/micmask/LiveFloatService.kt` — 实时变声悬浮窗：收起是小球（颜色=运行状态，字=当前模式），展开是面板： 性能（CPU/温度/内存/进程/断流）· 三模式切换 · 当前模式预设 · 启动/停止 · 耳返；单击悬浮球展开/收起，双击打开 App，长按关闭
+- `app/src/main/kotlin/com/taocrypt/micmask/Log.kt` — 日志：logcat（TAG = MicMask）+ 文件（每次启动一个会话文件）+ 内存环形缓冲（App 内查看）
+- `app/src/main/kotlin/com/taocrypt/micmask/LogExportCheck.kt` — 导出日志前的填写校验（纯逻辑，便于单测）：标题、「遇到的具体问题」必填；具体问题至少 [MIN_REASON] 个「有效字」，且不能靠重复凑字数
+- `app/src/main/kotlin/com/taocrypt/micmask/LogcatFeed.kt` — App 内「系统 Logcat」来源：和 LogFox 看的是同一份 Android logcat
+- `app/src/main/kotlin/com/taocrypt/micmask/MainActivity.kt` — 应用入口 Activity：启动页、开屏图、崩溃提示跳转、挂载 V2App 主界面、分享/打开方式处理
+- `app/src/main/kotlin/com/taocrypt/micmask/MainViewModel.kt` — 全局状态与业务编排（UiState 的 StateFlow，调 MicInjector、模型仓库、传音、备份、TTS 等）
+- `app/src/main/kotlin/com/taocrypt/micmask/OrtLoad.kt` — 模型加载：首次把 .onnx 优化后另存为 .ort（ORT 格式），之后 mmap 直接加载
+- `app/src/main/kotlin/com/taocrypt/micmask/PerfHint.kt` — 推理线程/调度提示（合成执行器持有 session，切模型时在控制线程准备 worker id）
+- `app/src/main/kotlin/com/taocrypt/micmask/PhaseLock.kt` — 相位锁定（借鉴 mobile-rvc 的 phase_lock，MIT）：RVC 的正弦激励每块从相位 0 起算，块与块之间相位跳变会带来轻微「嗒嗒」声
+- `app/src/main/kotlin/com/taocrypt/micmask/Prefs.kt` — App 主配置（SharedPreferences 封装）
+- `app/src/main/kotlin/com/taocrypt/micmask/QqLinks.kt` — QQ 频道 / 语音房链接的唤起逻辑（纯逻辑）
+- `app/src/main/kotlin/com/taocrypt/micmask/QqWatchService.kt` — 监听 QQ，在它进入录音态时自动外放待发送语音
+- `app/src/main/kotlin/com/taocrypt/micmask/QuickRecService.kt` — 悬浮窗「快捷录音」前台服务：录麦克风 / 录其他 App 正在播放的声音（MediaProjection），录完交给界面处理；文件尾部 object QuickRec 是给界面调用的入口
+- `app/src/main/kotlin/com/taocrypt/micmask/Recorder.kt` — 麦克风录音（直采 16k，喂给 RVC 管线）
+- `app/src/main/kotlin/com/taocrypt/micmask/RefFeatureStore.kt` — 参考音频特征读取器（`.refbin` 格式，由 `tools/gsv_pack_refbin.py` 生成）
+- `app/src/main/kotlin/com/taocrypt/micmask/SfxGroups.kt` — 音效包分组改名 / 移动的纯规则（round5；不碰 Android API、不调 tr()，JVM 单测 SfxGroupsTest）
+- `app/src/main/kotlin/com/taocrypt/micmask/SfxMonitorRule.kt` — 2.1.4-alpha.4：送麦时「送麦时外放」要不要在 App 里用媒体流再放一份给自己听（纯规则，不调 tr()，有 JVM 单测）
+- `app/src/main/kotlin/com/taocrypt/micmask/SfxPreset.kt` — 语音场景预设：只存语音包页自己的东西（KX 脚本 + 送麦叠加KX / 外放叠加KX / 送麦时外放 / 音量 / 循环）， 和虚拟声卡页的「场景预设」（fxCard 旋钮、调音台、user_presets_2）完全分开
+- `app/src/main/kotlin/com/taocrypt/micmask/SizeFmt.kt` — 文件大小显示（P3）：≥ 1 MB 显示「x.x MB」，小于 1 MB 显示「x KB」（至少 1 KB），0 显示「0 KB」
+- `app/src/main/kotlin/com/taocrypt/micmask/SoftAec.kt` — 软件回声消除（WebRTC AEC3，经 webrtc-aec3-kmp 1.0.3 绑定；MIT/BSD-3，见 NOTICE.md）
+- `app/src/main/kotlin/com/taocrypt/micmask/SoftAecDsp.kt` — 软件回声消除（AEC3）的 DSP 辅助：FIR 滤波、参考对齐（PlayoutAligner）等
+- `app/src/main/kotlin/com/taocrypt/micmask/SoundBoard.kt` — 语音包：音乐/音效素材
+- `app/src/main/kotlin/com/taocrypt/micmask/SoundPreview.kt` — 页面内试听（点音效卡片）：直接走扬声器/耳机（媒体通道），不进麦克风
+- `app/src/main/kotlin/com/taocrypt/micmask/SpeakerSfx.kt` — 外放播放音效素材（48k mono s16le）
+- `app/src/main/kotlin/com/taocrypt/micmask/SynthNames.kt` — 实时合成器的「标准名」（App 交给注入进程时用的统一文件名，注入进程不用管是哪个音色）
+- `app/src/main/kotlin/com/taocrypt/micmask/TextFrontend.kt` — 端侧中文文本前端（G2P）：GPT-SoVITS clean_text(zh) 移植版
+- `app/src/main/kotlin/com/taocrypt/micmask/TtsAssetStore.kt` — TTS 侧资源（模型 + 文本前端数据表 + 参考特征）的目录管理
+- `app/src/main/kotlin/com/taocrypt/micmask/TtsEngine.kt` — 端侧 GPT-SoVITS 合成引擎（S1 = AR 语义 + S2 = SoVITS 声码器）
+- `app/src/main/kotlin/com/taocrypt/micmask/TtsLibrary.kt` — 「常用语音」收藏库 —— 最多保留 [MAX] 条，按 **LFU（最不经常使用）** 淘汰
+- `app/src/main/kotlin/com/taocrypt/micmask/UiState.kt` — 文件变声：点开始变声后为 true（转换中+完成后保持，用于 file_result 推荐位）；换输入/失败时清掉
+- `app/src/main/kotlin/com/taocrypt/micmask/UserPreset.kt` — 用户自存的声线/场景预设
+- `app/src/main/kotlin/com/taocrypt/micmask/VoiceSender.kt` — 「QQ 语音代发」的播放核心
+- `app/src/main/kotlin/com/taocrypt/micmask/VstPlugin.kt` — 用户添加的 VST（KX DSP 微码 .da）插件
+- `app/src/main/kotlin/com/taocrypt/micmask/backup/BackupCodec.kt` — 配置备份包（本地 zip）的打包 / 解包核心
+- `app/src/main/kotlin/com/taocrypt/micmask/backup/BackupManager.kt` — 设置 →「备份与恢复」的 Android 侧：收集 / 写回 SharedPreferences 与用户内容目录，读写 SAF 选的文件
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/CloneUids.kt` — 应用分身 uid 的纯规则（不碰 Android API、不调 tr()，JVM 单测 CloneUidsTest）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/DaneDsp.kt` — Dane（.da）微码解释器：kX 驱动 / EMU10K1 的 Dane 源码直接执行
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/EchoGuard.kt` — 外放时自动增益上限（dB）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/FxChain.kt` — 轻量效果链（48k 单声道，逐样本，手机上每 10 ms 一块约 0.1 ms 级）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/FxPresets.kt` — 虚拟声卡场景预设的数据目录（纯音频域数据，不依赖界面层）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/InjectorGuard.kt` — 注入进程（shell / root 身份，Shizuku 用户服务或自启 ShellMain）的单例与清理记录（2.1.1 exitstuck）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/InjectorService.kt` — 运行在 **Shizuku 拉起的 shell(uid 2000) 进程**里的麦克风注入服务
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/InputDenoise.kt` — 输入降噪：RNNoise（audx-android 预编译库），48 kHz 单声道，每帧 480 样本（10 ms）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/KxDsp.kt` — kX 插件效果链（按 kx-audio-driver 源码重写）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/KxMixer.kt` — 「调音台」参数：从 凯撒 Kx插件/kx_drv/3552调音台2.kxl（ProFx MX6 调音台 + ProFx NoiseGate）的参数表移植
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/KxScript.kt` — KX（客所思/创新5.1 声卡驱动）.kx 脚本解析器
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/MicInjector.kt` — App 侧：通过 Shizuku 拉起 InjectorService（shell 身份），把声音「注入」目标 App 的麦克风
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ModuleRescue.kt` — 模块 diag-export.sh 写的目录：/data/user_de/0/<包名>/files/module-diag
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ModuleRescueInfo.kt` — 一次自救记录（RESCUE.txt）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ParcelWire.kt` — [TargetWire.Wire] 的 Parcel 适配（round5）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/PitchShifter.kt` — 低延迟变调（双读头延迟线 + 三角窗交叉淡化）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/PreviewTail.kt` — At engine start, older queued output and already-consumed microphone samples need separate origins.
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/RxRateTracker.kt` — 传音接收注入的连续追速（自适应重采样）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShellAudioRecord.kt` — 录音身份 uid：root（uid 0）下默认伪装成 shell(2000)
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShellBinderProvider.kt` — 接收 ShellMain 交回来的注入服务 binder（只认 shell/root 调用）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShellMain.kt` — 不经 Shizuku UserService，自己用 app_process 以 shell 身份起注入服务进程
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShellRouteGate.kt` — 「当前 ROM 的 shell 没有 MODIFY_AUDIO_ROUTING 权限」的记忆（HUAWEI ADY-AL10 Android 12 实测：14 分钟里反复点开始失败 43 次）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShizukuCompatGate.kt` — 第三方「Shizuku 兼容版」的识别与记忆（vivo V2196A Android 15 实测：启动器 com.adblanhe.cjd.shizukucompat.server.UserServiceStarter 
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShmSink.kt` — 与 micmask_shm.h 的 sizeof(MmPcm) 一致
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ShortRing.kt` — Pause old readers across clear/re-arm. Bytes already recorded in the new session belong to that session.
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/SoftAgc.kt` — 最近一帧原始（增益前）电平
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/TargetOpenRules.kt` — 2.1.4-alpha.2：目标开麦前后、蓝牙通话链路、目标窗口小结的纯规则（不碰 Android API、不调 tr()，JVM 单测）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/TargetSpec.kt` — 「指定 App」/ 进程内供音白名单的条目格式（round5：按用户分别勾选分身；纯逻辑，不碰 Android API、不调 tr()，JVM 单测 TargetSpecTest）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/TargetWire.kt` — TX_LIVE_START / TX_ARM 里目标 uid 列表的编解码（纯逻辑）
+- `app/src/main/kotlin/com/taocrypt/micmask/inject/ZygDeny.kt` — 精确匹配（包名或进程名）→ 理由（日志 / 文档用，中文，不进界面翻译）
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkFgGate.kt` — 传音前台服务的启停闸门（alpha.31，修 ForegroundServiceDidNotStartInTimeException）
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkHub.kt` — 局域网里发现的 MicYou 协议接收端：MicYou 电脑端，或开着「接收」的 MicMask 手机
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkMonitor.kt` — 传音 / 推理节点的耳返（第 6 轮）
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkNet.kt` — 发送端：连 MicYou 协议的接收端，发 48k 单声道 PCM16，10 ms 一包
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkOverlayService.kt` — 传音性能悬浮窗（第 6 轮，round7 重做交互与样式）：屏幕顶部正中一个半透明单行小胶囊，显示 端到端延迟（圆点颜色分级：&lt;150 ms 绿、&lt;300 黄、更高红）· 抖动 / 缓冲 · 丢包 · 码率 
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkService.kt` — 传音前台服务：网络收发在 App 进程里，切到 QQ/微信/游戏后要靠它不被系统冻结
+- `app/src/main/kotlin/com/taocrypt/micmask/link/LinkTailscale.kt` — 远程连接（Tailscale，实验）界面状态
+- `app/src/main/kotlin/com/taocrypt/micmask/link/MicYouWire.kt` — MicYou 协议与安卓 AudioFormat 编码的互转
+- `app/src/main/kotlin/com/taocrypt/micmask/link/MmLinkCrypto.kt` — 传音协议加密（SPAKE2/X25519/P-256 等，遵循 RFC 9382）
+- `app/src/main/kotlin/com/taocrypt/micmask/link/MmLinkNet.kt` — 本端身份与偏好
+- `app/src/main/kotlin/com/taocrypt/micmask/link/MmLinkOpus.kt` — 编码出错（[encodeSafe] 捕获、已重建编码器）的累计次数
+- `app/src/main/kotlin/com/taocrypt/micmask/link/MmLinkProto.kt` — 线上版本号保持 1：UDP 头 ver 字节被严格比对（[MmWire.udpPeek]），升号会让旧端丢掉全部 UDP
+- `app/src/main/kotlin/com/taocrypt/micmask/link/OverlayPerm.kt` — 「显示在其他应用上层」权限判断
+- `app/src/main/kotlin/com/taocrypt/micmask/link/TsService.kt` — Tailscale 插件宿主（2.1.1-alpha.17）：插件 .so（Go 运行时 + tsnet）只在独立进程 :ts 里 System.load
+- `app/src/main/kotlin/com/taocrypt/micmask/link/VoiceRemote.kt` — 「切换到 [id]」这一请求现在的结果码（[MmVoiceInfo.R_*]）： 未允许 → R_DENIED；界面没就绪 / 没音色 → R_UNAVAILABLE；不存在 → R_NO_SUCH；与当前相同 → R_
+- `app/src/main/kotlin/com/taocrypt/micmask/platform/ShellRunner.kt` — 平台 shell 能力端口（依赖倒置）： 日志抓取等基础设施只依赖本接口，不直接依赖 inject.MicInjector； 具体实现由上层注入服务提供（MicInjector.shellRunner）
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/DownloadNet.kt` — 下载慢 / 中断的网络提示（dl-net-hint）：纯 Kotlin 判断部分，便于 JVM 单测；弹窗状态见 [DownloadNetHint]
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/DownloadNetHint.kt` — 下载慢 / 中断时弹一次网络说明（dl-net-hint）
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/DownloadService.kt` — 模型/TTS/素材下载期间的前台服务：常驻进度通知 + 部分唤醒锁
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/FgStopGate.kt` — 前台服务「启动后很快就停」的配对规则（round5；纯逻辑，JVM 单测 FgStopGateTest）
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/ModelRepo.kt` — 在线模型仓库
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/OfficialRepo.kt` — 官方模型仓库识别：地址里含 Taocrypt/MicMask（不分大小写，CNB / 魔搭等都算）
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/RepoGate.kt` — 下载前仓库判定：有无已启用仓库、有无官方仓库（纯逻辑）
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/RepoRefreshGate.kt` — 模型仓库刷新防抖：进行中不重复发起；手动刷新完成后冷却 [cooldownMs] 内再点只提示不请求； 添加 / 编辑 / 开关 / 排序仓库后的刷新（FORCE）不受冷却限制，进行中则合并为结束后再刷一次； 页面自动补
+- `app/src/main/kotlin/com/taocrypt/micmask/repo/RepoShare.kt` — 模型仓库分享文字 + 剪贴板自动填充（添加仓库弹窗）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui/theme/AppTheme.kt` — 主色候选（设置 → 外观 → 主色）；第 0 项「壁纸取色」= 不指定主色，用系统动态取色
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/AboutPage.kt` — 关于页的所有外链集中在这里，改地址只动这一处
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/BackupUi.kt` — 设置 → 其他 →「备份与恢复」（电池白名单下面）：纯本地，SAF 选位置，单个 zip，不含模型
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/BeaconUi.kt` — Beacon 相关界面：公告弹窗、隐私说明、用户协议与「公告/推荐位/反馈」的 Compose 组件
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/DisclaimerPage.kt` — 关于 → 免责声明：版权归属、模型素材权利、使用者行为准则、隐私与责任限制
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/DownloadNetHintUi.kt` — 下载慢/失败提示弹窗与官网资源下载页锚点
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/Fireworks.kt` — 关于页彩蛋：满屏烟花
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/Haptics.kt` — 旋钮/推子用的触觉反馈，按机器能力分三级： - Android 14+：系统的 SEGMENT_FREQUENT_TICK / SEGMENT_TICK（专为滑块设计，线性马达上是细颗粒的「咔哒」，跟随系统触感开关） -
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/KxGraphUi.kt` — 「kX 连线 · 寄存器」面板（测试版）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/LatencyHelp.kt` — 「延迟太高？」弹窗的开关：状态行按钮、反馈分流都从这里打开（V2App 根部渲染）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/LinkPage.kt` — 传音页：局域网/远程（Tailscale）互传声音的设备列表、配对、状态与参数设置界面
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/LinkQr.kt` — 二维码矩阵（内容变了才重算）；内容过长等异常返回 null
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/LogPage.kt` — 日志页：应用日志（内存环形缓冲/日志文件）与「系统 Logcat」两种来源的查看、筛选、导出
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/ManualPage.kt` — 设置 → 其他 → 使用教程
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/NumberInput.kt` — 按 [step] 取整（0.1 / 0.5 …），避免 0.30000001 这类浮点尾巴
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/QuickRecUi.kt` — 「悬浮窗录音」按钮（feat/meanvc2 P3，可复用）：选录音源（麦克风 / 其他 App 正在播放的声音）→ 补齐权限（麦克风、悬浮窗、录屏授权）→ 打开 [QuickRecService] 悬浮窗
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/RefsPage.kt` — 关于 → 参考项目：按功能分组列出，点击打开项目主页
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/SponsorWall.kt` — 赞赏墙：读 Beacon 赞助接口（/v1/<app>/sponsors），失败时用 GitHub 上的 sponsors.json；格式相同
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/TtsPage.kt` — 单实例试听播放器：同时只有一条在响
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/V2App.kt` — 主界面（Compose）：变声 / 传音 / 语音 / 设置 四个 Tab 的全部页面与交互（含虚拟声卡、场景预设、语音音效包、KX 连线、VST 插件、外观等）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/CombinedBackdrop.kt` — A [Backdrop] that draws [first] then [second] in order, allowing a tinted/overlay backdrop to be sampled on to
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/DampedDragAnimation.kt` — 液态玻璃组件：带阻尼的拖动/回弹动画状态（从 miuix/AndroidLiquidGlass 示例移植，Apache-2.0）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/DragGestureInspector.kt` — 液态玻璃组件：拖动手势检测（按下 / 拖动 / 取消回调）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/FloatingBottomBar.kt` — 液态玻璃组件：悬浮底部导航栏（胶囊高光、图标指示器动画）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/InnerShadow.kt` — 液态玻璃组件：内阴影 Modifier（glass 卡片的立体边缘）
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/InteractiveHighlight.kt` — 液态玻璃组件：按压/悬停高光交互效果
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/Lens.kt` — Rounded-rect refraction lens with optional chromatic dispersion.
+- `app/src/main/kotlin/com/taocrypt/micmask/ui2/glass/Vibrancy.kt` — Lightweight stand-in for Kyant's `vibrancy()`.
+- `app/src/main/kotlin/com/taocrypt/micmask/update/UpdateService.kt` — 下载更新期间的前台服务：保证通知常驻、切到后台不被系统杀掉
+- `app/src/main/kotlin/com/taocrypt/micmask/update/UpdateUi.kt` — 发布说明（CHANGELOG 小节）简单渲染：### 标题加粗，- 列表变圆点
+- `app/src/main/kotlin/com/taocrypt/micmask/update/Updater.kt` — 应用内更新（移植自 PureConnect 的 updater / update_mirrors）
+## beacon
+
+- `beacon/src/main/java/com/taocrypt/beacon/Beacon.kt` — Beacon 客户端 SDK
+- `beacon/src/main/java/com/taocrypt/beacon/Coalesce.kt` — 事件合并（省服务端 D1 写入）：同名且 props 完全相同（键与值都相同）的事件合成一条
+- `beacon/src/main/java/com/taocrypt/beacon/Http.kt` — Beacon SDK 的 HTTP 请求（multipart 上传反馈附件等）
+- `beacon/src/main/java/com/taocrypt/beacon/Images.kt` — 极简图片加载：只为自带弹窗和轻量接入准备，最大 5MB，按宽度降采样
+- `beacon/src/main/java/com/taocrypt/beacon/Models.kt` — Beacon 数据模型（公告、推荐位、弹窗按钮等）
+- `beacon/src/main/java/com/taocrypt/beacon/Sponsors.kt` — 赞赏墙条目
+- `beacon/src/main/java/com/taocrypt/beacon/Ui.kt` — 系统原生弹窗；需要自定义样式时直接用 Beacon.pendingNotices() / Beacon.update() 自己画
+## cli
+
+- `cli/src/main/kotlin/micmask/cli/HubertV1Check.kt` — 对比 HuBERT feat9 张量的命令行工具（PC 端校验用）
+- `cli/src/main/kotlin/micmask/cli/IdxTest.kt` — IdxTest <in.index> <out.bin> <cap> <queries.f32> [maxLists] [mixOut.f32]：转换、计时，并把 indexRate=1 的混合结果写出供对比
+- `cli/src/main/kotlin/micmask/cli/Main.kt` — PC 端基准 CLI（JVM）：加载 RVC 模型跑真实音频，用来和手机端结果对比（不参与 APK 构建）
+- `cli/src/main/kotlin/micmask/cli/PthTest.kt` — PC 上验证手机导入 .pth：PthTest <pth> <kit 目录> <k，如 v2_40k_L35> <输出.onnx>
+- `cli/src/main/kotlin/micmask/cli/VocTest.kt` — PC 上验证原生声码器拆分：VocTest <流式合成器.onnx> <输出目录> → pre.onnx / check.onnx / dec.mmvoc + 输出名
+## core
+
+- `core/src/main/java/micmask/core/CaptureWindow.java` — 录音线程历史窗口：每次异步推理任务对应一份输入快照
+- `core/src/main/kotlin/micmask/core/CpuTopology.kt` — CPU 拓扑解析与绑定策略（CpuPolicy 等）
+- `core/src/main/kotlin/micmask/core/Resampler.kt` — 带限（Kaiser 窗 sinc）重采样器
+- `core/src/main/kotlin/micmask/core/SolaPitchShifter.kt` — 流式实时移调（变速不变调的反面：音高变、时长不变），MeanVC2 声纹音色的「音高偏移」后处理用（feat/meanvc2 P3）
+- `core/src/main/kotlin/micmask/core/Wav.kt` — 极简 WAV 读写
+## plugins
+
+- `plugins/tailscale/kotlin/com/taocrypt/micmask/ts/TsBridge.kt` — 把 [node] 适配成共享协议的 [com.taocrypt.micmask.link.TsBridge]（快速返回、不抛异常，任意线程可调）： - [tailnetAddrs]：节点在线时本机 tailnet 地址（
+- `plugins/tailscale/kotlin/com/taocrypt/micmask/ts/TsNative.kt` — Tailscale 插件库的 JNI 绑定声明
+- `plugins/tailscale/kotlin/com/taocrypt/micmask/ts/TsNode.kt` — A tailnet peer as reported by [TsNode.status] with peers.
+- `plugins/tailscale/kotlin/com/taocrypt/micmask/ts/TsPlugin.kt` — Tailscale 插件库按需下载/安装（纯 JVM）
+## tools
+
+- `tools/linktest/LinkTest.kt` — 传音协议（MicMask Link）纯逻辑单测：SPAKE2 向量、加解密、消息编解码等，用 kotlinc 独立编译运行
+## tools/mediatek-probe
+
+- `tools/mediatek-probe/src/main/java/com/taocrypt/micmask/mtkprobe/Accuracy.kt` — 精度校验：逐元素对比 fp32 参考输出
+- `tools/mediatek-probe/src/main/java/com/taocrypt/micmask/mtkprobe/ProbeService.kt` — Only this private process loads the optional driver. A driver crash leaves the verified CPU file intact.
+- `tools/mediatek-probe/src/main/kotlin/com/taocrypt/micmask/mtkprobe/MainActivity.kt` — 应用入口 Activity：启动页、开屏图、崩溃提示跳转、挂载 V2App 主界面、分享/打开方式处理

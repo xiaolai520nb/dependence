@@ -1,0 +1,34 @@
+name "¡¢ÃÂ…˘¿©’π";
+copyright "Copyright (c) 2004.";
+created "07/15/2010";
+engine "kX";
+; comment "";
+guid "5c0d8a23-f93c-4e3c-93bf-f6026b95dbfa";
+; -- generated GUID
+
+    input inl,inr;
+        output outl,outr;  
+       
+        control mix=0.4
+   
+        xtramsize 1500 ;        
+        xdelay write wrl at 0 ;       
+        xdelay read rdl at  1440;        
+     
+    
+        
+        xdelay write wrr at 0 ;        
+        xdelay read rdr at 120 ;
+
+      
+        macs wrl, inl, 0, 0 ;      
+        macs outl, wrl, rdl, mix ;       
+
+        macs wrr, inl, 0, 0 ;       
+        macs outr, wrr, rdr, mix ;
+       
+        end
+
+
+
+    

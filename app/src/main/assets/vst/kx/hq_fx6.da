@@ -1,0 +1,38 @@
+; New microcode
+	name "HQ FX6";
+	copyright "Copyright (c) 2004.";
+	created "02/07/2013";
+	engine "kX";
+	; comment "";
+	guid "7dec7113-9b76-4583-8af7-b72090e1f6f5";
+; Registers
+	input FXBusX45_l, FXBusX45_r, FXBusX6_l;
+	input FXBusX6_r, FXBusX7_l, FXBusX7_r;
+	input hq4_l, hq4_r, hq5_l, hq5_r;
+	input hq67_l, hq67_r, mono_in;
+	output out_l, out_r;
+	control FXBusX45=0x7fffffff, FXBusX6=0x7fffffff, FXBusX7=0x7fffffff;
+	control hq4=0x7fffffff, hq5=0x7fffffff;
+	control hq67=0x7fffffff, Mono=0x0;
+	control MasterVol=0x7fffffff;
+	temp tmp
+
+; Code
+	 macs 	 tmp,  0x0,  mono_in,  Mono;
+	 macs 	 tmp,  tmp,  FXBusX45_l,  FXBusX45;
+	 macs 	 tmp,  tmp,  FXBusX6_l,  FXBusX6;
+	 macs 	 tmp,  tmp,  FXBusX7_l,  FXBusX7;
+	 macs 	 tmp,  tmp,  hq4_l,  hq4;
+	 macs 	 tmp,  tmp,  hq5_l,  hq5;
+	 macs 	 tmp,  tmp,  hq67_l,  hq67;
+	 macs 	 out_l,  0x0,  tmp,  MasterVol;
+	 macs 	 tmp,  0x0,  mono_in,  Mono;
+	 macs 	 tmp,  tmp,  FXBusX45_r,  FXBusX45;
+	 macs 	 tmp,  tmp,  FXBusX6_r,  FXBusX6;
+	 macs 	 tmp,  tmp,  FXBusX7_r,  FXBusX7;
+	 macs 	 tmp,  tmp,  hq4_r,  hq4;
+	 macs 	 tmp,  tmp,  hq5_r,  hq5;
+	 macs 	 tmp,  tmp,  hq67_r,  hq67;
+	 macs 	 out_r,  0x0,  tmp,  MasterVol;
+
+end
