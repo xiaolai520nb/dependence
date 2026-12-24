@@ -31,7 +31,7 @@
 
 ## 三、构建 / 出包流程（重要）
 
-1. 编译：`./gradlew :app:assembleDebug`（JDK 17、Android SDK compileSdk 37、NDK 28.2.13676358）。
+1. 编译：`./gradlew :app:assembleRelease -PsigningProps=signing.properties`（JDK 17、Android SDK compileSdk 37、NDK 28.2.13676358）。**不要用 assembleDebug 出成品**：debug 包 `debuggable=true` 会让 ART 开 CheckJNI，JNI 调用（ONNX / Audx / ShmSink）开销变大。
 2. 签名：`-PsigningProps=signing.properties`（storeFile / storePassword / keyAlias / keyPassword），签名文件不要进仓库。
 3. 仓库里 `.github/workflows/build.yml` 是 GitHub Actions 用；Gitee 镜像不用动它。
 4. 分层检查：`python3 tools/check_layers.py`（改完代码跑一遍，确保没反向依赖）。
